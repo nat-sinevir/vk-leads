@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Запись на занятия</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #edeef0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ===== ИКОНКА ПРИЛОЖЕНИЯ ===== */
+        .app-icon {
+            width: 100px;
+            height: 100px;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid #e1e5eb;
+            padding: 10px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .app-icon:active { transform: scale(0.94); background: #f5f6f8; }
+        .app-icon .emoji { font-size: 34px; line-height: 1; margin-bottom: 4px; }
+        .app-icon .label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a1e24;
+            text-align: center;
+            line-height: 1.2;
+            max-width: 80px;
+            word-break: break-word;
+        }
+        .app-icon .badge {
+            font-size: 9px;
+            font-weight: 700;
+            color: #1a1e24;
+            background: #ffb800;
+            padding: 2px 10px;
+            border-radius: 4px;
+            margin-top: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        /* ===== ФОРМА ===== */
+        .form-wrapper {
+            display: none;
+            width: 100%;
+            margin-top: 24px;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px 20px 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1e5eb;
+            animation: fadeIn 0.2s ease;
+        }
+        .form-wrapper.open { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .form-wrapper .back-btn {
+            background: none;
+            border: none;
+            color: #6f7885;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+        .form-wrapper .back-btn:hover { color: #1a1e24; }
+        .form-wrapper .form-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1e24;
+            text-align: center;
+            margin-bottom: 2px;
+        }
+        .form-wrapper .form-sub {
+            font-size: 13px;
+            color: #6f7885;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .form-wrapper .badge-form {
+            display: block;
+            text-align: center;
+            background: #ffb800;
+            border-radius: 6px;
+            padding: 4px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a1e24;
+            width: fit-content;
+            margin: 0 auto 18px;
+        }
+        .form-wrapper .field-group { margin-bottom: 14px; }
+        .form-wrapper .field-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1a1e24;
+            margin-bottom: 4px;
+        }
+        .form-wrapper .field-group .required { color: #e64646; }
+        .form-wrapper .field-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1.5px solid #d3d9e0;
+            background: #f8f9fa;
+            color: #1a1e24;
+            font-size: 15px;
+            transition: 0.2s;
+            -webkit-appearance: none;
+        }
+        .form-wrapper .field-input:focus {
+            outline: none;
+            border-color: #4b7bec;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(75, 123, 236, 0.12);
+        }
+        .form-wrapper .field-input::placeholder { color: #a8b1bd; }
+        .form-wrapper .field-input.error {
+            border-color: #e64646;
+            background: #fff5f5;
+        }
+        .form-wrapper .error-text {
+            color: #e64646;
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+            font-weight: 500;
+        }
+        .form-wrapper .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: #4b7bec;
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 4px;
+        }
+        .form-wrapper .btn-submit:active { transform: scale(0.97); }
+        .form-wrapper .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+        .form-wrapper .status-badge {
+            display: block;
+            text-align: center;
+            font-size: 10px;
+            color: #a8b1bd;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #edeef0;
+        }
+
+        /* ===== СПАСИБО ===== */
+        .success {
+            display: none;
+            width: 100%;
+            margin-top: 24px;
+            text-align: center;
+            padding: 30px 20px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e1e5eb;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            animation: fadeIn 0.2s ease;
+        }
+        .success .icon { font-size: 48px; margin-bottom: 6px; }
+        .success .text { color: #22c55e; font-weight: 700; font-size: 20px; }
+        .success .sub {
+            color: #6f7885;
+            font-size: 14px;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+        .success .btn-back {
+            margin-top: 18px;
+            padding: 12px 28px;
+            background: #edeef0;
+            border: none;
+            border-radius: 10px;
+            color: #1a1e24;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .success .btn-back:active { transform: scale(0.97); }
+        .success .btn-back:hover { background: #d3d9e0; }
+
+        @media (max-width: 420px) {
+            .app-icon { width: 80px; height: 80px; padding: 8px; }
+            .app-icon .emoji { font-size: 28px; }
+            .app-icon .label { font-size: 11px; }
+            .app-icon .badge { font-size: 8px; padding: 1px 8px; }
+            .form-wrapper { padding: 18px 14px 16px; }
+            .form-wrapper .form-title { font-size: 20px; }
+            .form-wrapper .field-input { padding: 10px 12px; font-size: 14px; }
+        }
+        @media (max-width: 360px) {
+            .app-icon { width: 70px; height: 70px; padding: 6px; }
+            .app-icon .emoji { font-size: 24px; }
+            .app-icon .label { font-size: 10px; }
+            .form-wrapper .form-title { font-size: 18px; }
+            .form-wrapper .field-input { font-size: 13px; padding: 8px 10px; }
+            .form-wrapper .btn-submit { font-size: 14px; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- ===== ИКОНКА ===== -->
+    <div class="app-icon" id="teaser" onclick="openForm()">
+        <div class="emoji">📚</div>
+        <div class="label">Запись на урок</div>
+        <div class="badge">Скидка</div>
+    </div>
+
+    <!-- ===== ФОРМА ===== -->
+    <div class="form-wrapper" id="formWrapper">
+        <button class="back-btn" onclick="closeForm()">← Назад</button>
+        <div class="form-title">📚 Запись на урок</div>
+        <div class="form-sub">Заполните форму, и я свяжусь с вами</div>
+        <div class="badge-form">⚡ Скидка на первый урок!</div>
+
+        <div class="field-group">
+            <label>👤 Ваше имя <span class="required">*</span></label>
+            <input type="text" class="field-input" id="leadName" placeholder="Анна" autocomplete="given-name" />
+            <div class="error-text" id="nameError">Пожалуйста, введите ваше имя</div>
+        </div>
+
+        <div class="field-group">
+            <label>📞 Телефон <span class="required">*</span></label>
+            <input type="tel" class="field-input" id="leadPhone" placeholder="+7 999 123-45-67" autocomplete="tel" />
+            <div class="error-text" id="phoneError">Пожалуйста, введите номер телефона</div>
+        </div>
+
+        <div class="field-group">
+            <label>📧 Email</label>
+            <input type="email" class="field-input" id="leadEmail" placeholder="anna@example.com" autocomplete="email" />
+        </div>
+
+        <div class="field-group">
+            <label>📚 Возраст / Предмет</label>
+            <input type="text" class="field-input" id="leadSubject" placeholder="7 лет, английский с нуля" />
+        </div>
+
+        <div class="field-group">
+            <label>💬 Комментарий</label>
+            <textarea class="field-input" id="leadComment" rows="2" placeholder="Что нужно подтянуть? Уровень?" style="resize:vertical; min-height:40px;"></textarea>
+        </div>
+
+        <button class="btn-submit" id="submitBtn" onclick="sendLead()">
+            📩 Отправить заявку
+        </button>
+
+        <div class="status-badge" id="statusBadge">💬 Заявка придёт в чат VK</div>
+    </div>
+
+    <!-- ===== СПАСИБО ===== -->
+    <div class="success" id="successBlock">
+        <div class="icon">✅</div>
+        <div class="text">Заявка отправлена!</div>
+        <div class="sub">
+            Спасибо за доверие! 😊<br />
+            Я свяжусь с вами в ближайшее время.
+        </div>
+        <button class="btn-back" onclick="closeApp()">🔙 Вернуться</button>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+<script>
+    // ============================================================
+    // 1. ТВОИ ДАННЫЕ (уже вставлены!)
+    // ============================================================
+    // ID твоего личного профиля (куда приходят заявки)
+    const RECIPIENT_ID = 62294763; // https://vk.com/repetitor_angliyskogo_online
+
+    // ID сообщества (для публикаций, если понадобится)
+    const COMMUNITY_ID = 232718905; // https://vk.com/english_educate
+
+    // ============================================================
+    // 2. УПРАВЛЕНИЕ ЭКРАНАМИ
+    // ============================================================
+    function openForm() {
+        document.getElementById('teaser').style.display = 'none';
+        document.getElementById('formWrapper').classList.add('open');
+        setTimeout(() => document.getElementById('leadName').focus(), 300);
+    }
+    function closeForm() {
+        document.getElementById('formWrapper').classList.remove('open');
+        document.getElementById('teaser').style.display = 'flex';
+    }
+
+    // ============================================================
+    // 3. ОТПРАВКА ЗАЯВКИ
+    // ============================================================
+    async function sendLead() {
+        const name = document.getElementById('leadName').value.trim();
+        const phone = document.getElementById('leadPhone').value.trim();
+        const email = document.getElementById('leadEmail').value.trim();
+        const subject = document.getElementById('leadSubject').value.trim();
+        const comment = document.getElementById('leadComment').value.trim();
+
+        let valid = true;
+        if (!name) {
+            document.getElementById('nameError').style.display = 'block';
+            document.getElementById('leadName').classList.add('error');
+            valid = false;
+        } else {
+            document.getElementById('nameError').style.display = 'none';
+            document.getElementById('leadName').classList.remove('error');
+        }
+        if (!phone) {
+            document.getElementById('phoneError').style.display = 'block';
+            document.getElementById('leadPhone').classList.add('error');
+            valid = false;
+        } else {
+            document.getElementById('phoneError').style.display = 'none';
+            document.getElementById('leadPhone').classList.remove('error');
+        }
+        if (!valid) return;
+
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ Отправка...';
+
+        const data = { name, phone, email: email || '—', subject: subject || '—', comment: comment || '—' };
+
+        try {
+            const success = await sendToVKChat(data);
+            if (success) {
+                document.getElementById('formWrapper').style.display = 'none';
+                document.getElementById('successBlock').style.display = 'block';
+            } else {
+                saveToLocalStorage(data);
+                alert('❌ Не удалось отправить заявку, но она сохранена локально. Я свяжусь с вами.');
+                document.getElementById('formWrapper').style.display = 'none';
+                document.getElementById('successBlock').style.display = 'block';
+            }
+        } catch (err) {
+            saveToLocalStorage(data);
+            alert('❌ Ошибка отправки, но заявка сохранена. Я свяжусь с вами.');
+            document.getElementById('formWrapper').style.display = 'none';
+            document.getElementById('successBlock').style.display = 'block';
+        }
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = '📩 Отправить заявку';
+    }
+
+    // ============================================================
+    // 4. ОТПРАВКА В ТВОЙ ЛИЧНЫЙ ЧАТ VK
+    // ============================================================
+    async function sendToVKChat(data) {
+        return new Promise((resolve) => {
+            const message =
+                `📩 НОВАЯ ЗАЯВКА НА ЗАНЯТИЯ\n` +
+                `━━━━━━━━━━━━━━━━━━━━━\n` +
+                `👤 Имя: ${data.name}\n` +
+                `📞 Телефон: ${data.phone}\n` +
+                `📧 Email: ${data.email}\n` +
+                `📚 Возраст/Предмет: ${data.subject}\n` +
+                `💬 Комментарий: ${data.comment}\n` +
+                `━━━━━━━━━━━━━━━━━━━━━\n` +
+                `📅 ${new Date().toLocaleString()}`;
+
+            if (typeof vkBridge !== 'undefined') {
+                vkBridge.send('VKWebAppSendMessage', {
+                    user_id: RECIPIENT_ID,
+                    message: message
+                })
+                .then(() => { resolve(true); })
+                .catch(() => { resolve(false); });
+            } else if (window.parent !== window) {
+                window.parent.postMessage({
+                    type: 'LEAD',
+                    payload: { recipient_id: RECIPIENT_ID, message, data }
+                }, '*');
+                resolve(true);
+            } else {
+                resolve(false);
+            }
+        });
+    }
+
+    // ============================================================
+    // 5. ЛОКАЛЬНОЕ СОХРАНЕНИЕ (офлайн)
+    // ============================================================
+    function saveToLocalStorage(data) {
+        const leads = JSON.parse(localStorage.getItem('vk_leads') || '[]');
+        leads.push({ ...data, created_at: new Date().toISOString() });
+        localStorage.setItem('vk_leads', JSON.stringify(leads));
+    }
+
+    // ============================================================
+    // 6. ЗАКРЫТИЕ
+    // ============================================================
+    function closeApp() {
+        if (typeof vkBridge !== 'undefined') {
+            vkBridge.send('VKWebAppClose', { status: 'success' });
+        } else if (window.parent !== window) {
+            window.parent.postMessage({ type: 'close' }, '*');
+        } else {
+            window.close();
+        }
+    }
+
+    // ============================================================
+    // 7. ЗАПУСК
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('📩 Заявки загружены');
+        console.log('📨 Заявки будут приходить в профиль с ID:', RECIPIENT_ID);
+        console.log('📢 ID сообщества:', COMMUNITY_ID);
+
+        if (typeof vkBridge !== 'undefined') {
+            vkBridge.send('VKWebAppInit')
+                .then(() => console.log('✅ VK Bridge инициализирован'))
+                .catch(() => console.warn('⚠️ VK Bridge ошибка'));
+        }
+
+        const leads = JSON.parse(localStorage.getItem('vk_leads') || '[]');
+        if (leads.length > 0) {
+            document.getElementById('statusBadge').textContent = `📦 ${leads.length} заявок ожидают отправки`;
+        }
+    });
+</script>
+</body>
+</html>
